@@ -24,9 +24,11 @@ type response struct {
 // create connection with postgres db
 func createConnection() *sql.DB {
 	// load .env file
-	err := godotenv.Load(".env")
-	if err != nil {
-		log.Fatalf("Error loading .env file.")
+	if _, err := os.Stat(".env"); err == nil {
+		err := godotenv.Load(".env")
+		if err != nil {
+			log.Fatalf("Error loading .env file.")
+		}
 	}
 
 	// Open the connection
@@ -154,7 +156,7 @@ func DeleteTodo(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(res)
 }
 
-//------------------------- handler functions ----------------
+// ------------------------- handler functions ----------------
 // get list todo from the DB
 func getAllTodos() ([]models.Todo, error) {
 	// create db connection
