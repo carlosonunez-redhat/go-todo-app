@@ -1,10 +1,21 @@
 # Golang To-do App
 
+![](./static/app.png)
+
 This project is simple CRUD To-Do List application built in golang and using Postgresql.
 
-## Pre-requisite
+## Running the app.
+
+### Docker
+
+1. Start the stack: `docker-compose -f compose.yaml up`
+2. Do stuff with todos: `http://localhost:9090`
+
+### Locally
+
 1. Install golang v1.11 or above.
 2. Install PostgreSQL v10 or above.
+3. Set up the `todos` table as described in [this section](#postgresql-table)
 
 ## PostgreSQL Table
 ```sql
@@ -18,8 +29,5 @@ CREATE TABLE IF NOT EXISTS todos (
   checked BOOLEAN
 );
 ```
-
-## Next steps
-- clone this repository
-- run program `go run main.go`
-- open browser `http://localhost:8000`
+4. Run the program: `go run main.go`
+5. Do stuff with todos: `http://localhost:3000`
