@@ -1,0 +1,56 @@
+volumes:
+  dbvol: {}
+services:
+  app:
+    depends_on:
+      database:
+        condition: service_healthy
+      init_db:
+        condition: service_completed_successfully
+    restart: on-failure
+    build:
+      dockerfile: Containerfile
+      context: .
+    environment:
+      DB_URL: postgres://dbuser:supersecret@database:26257/todo
+    ports:
+      - 9090:3000
+  database:
+    image: cockroachdb/cockroach:v25.3.4
+    volumes:
+      - dbvol:/cockroach/cockroach-data
+    environment:
+      COCKROACH_USER: dbuser
+      COCKROACH_PASSWORD: supersecret
+      COCKROACH_DATABASE: todo
+    ports:
+      - 8081:8080
+    healthcheck:
+      test: [ "CMD", "curl", "http://localhost:8080/health" ]
+      interval: 1s
+      retries: 60
+    command:
+      - bash
+      - -c
+      - |-
+        sed -i 's/default_listen_addr_host="127.0.0.1"/default_listen_addr_host="0.0.0.0"/' /cockroach/cockroach.sh
+        exec /cockroach/cockroach.sh start-single-node \
+            --accept-sql-without-tls \
+            --certs-dir /cockroach/cockroach-data/certs
+  init_db:
+    depends_on:
+      database:
+        condition: service_healthy
+    image: postgres:18.0-alpine3.22
+    environment:
+      DB_URL: postgres://dbuser:supersecret@database:26257/todo
+    entrypoint: sh
+    command:
+      - -c
+      - |-
+        psql "$$DB_URL" -c \
+          "CREATE TABLE IF NOT EXISTS todos (\
+            id UUID NOT NULL DEFAULT gen_random_uuid(), \
+            text TEXT, \
+            checked BOOLEAN \
+          )"
