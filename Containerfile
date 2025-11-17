@@ -1,4 +1,4 @@
-FROM golang:1.24 AS build
+FROM quay.io/projectquay/golang:1.24 AS build
 RUN mkdir /work
 COPY . /work
 WORKDIR /work
